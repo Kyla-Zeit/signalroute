@@ -28,7 +28,7 @@ Configure the CRM webhook target to:
 
 `POST https://YOUR_HOST/api/webhooks/hubspot`
 
-The production-oriented API adapter can use a HubSpot contact `objectId` from a webhook to retrieve the contact's current properties, then write the approved lifecycle stage back to HubSpot.
+When HubSpot credentials are supplied, the optional API adapter can use a HubSpot contact `objectId` from a webhook to retrieve the contact's current properties, then write the approved lifecycle stage back to HubSpot.
 
 ## Live OpenAI
 

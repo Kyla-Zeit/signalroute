@@ -2,9 +2,23 @@
 
 **AI-assisted GTM workflow automation for inbound revenue teams.**
 
-SignalRoute is a portfolio prototype built to explore the engineering patterns behind modern GTM systems: CRM events, enrichment, qualification, agent-assisted account research, routing, human approval, CRM synchronization, measurement, and evaluation.
+SignalRoute is a portfolio prototype built to explore the engineering patterns behind modern GTM systems: CRM event processing, deterministic lead enrichment, explainable qualification/scoring, account research, tool-assisted workflow automation, personalized outreach, human approval, routing, CRM synchronization, metrics, auditability, and evals.
 
-It is deliberately honest about scope. The default demo is fully runnable without paid vendor accounts. Live HubSpot and OpenAI adapters are optional.
+It is deliberately honest about scope. The default demo is fully runnable without paid vendor accounts: enrichment is simulated, CRM synchronization is mocked, and demo pipeline values are estimates rather than actual generated revenue. HubSpot and OpenAI adapters are optional and require credentials.
+
+## Demo
+
+![Revenue queue after lead processing](docs/assets/revenue-queue.png)
+
+Revenue queue after a lead has been enriched, scored, routed, and moved into human review.
+
+![Human review and agent trace](docs/assets/human-review.png)
+
+Human approval gate with generated outreach, agent tool trace, and audit history.
+
+![Qualification evaluations](docs/assets/evaluations.png)
+
+Qualification eval dashboard showing expected vs. actual routing behavior.
 
 ## What v2 adds
 
@@ -14,9 +28,9 @@ It is deliberately honest about scope. The default demo is fully runnable withou
 - **Agent tool trace** showing company, buying-signal, and score tools used during research
 - **GTM metrics** including qualification rate, approval state, and clearly labeled estimated demo pipeline
 - **Visible eval dashboard** with representative qualification cases
-- **Live HubSpot contact adapter** for webhook object lookup + lifecycle write-back when credentials are supplied
+- **Optional HubSpot contact adapter** for webhook object lookup + lifecycle write-back when credentials are supplied
 - **Optional webhook signature validation**
-- **OpenAI function-tool loop** with deterministic fallback
+- **Optional OpenAI function-tool loop** with deterministic fallback
 - **Docker / Render-ready deployment path**
 
 ## Workflow
@@ -24,7 +38,7 @@ It is deliberately honest about scope. The default demo is fully runnable withou
 ```text
 HubSpot / inbound CRM event
         ↓
-Enrichment provider
+Deterministic enrichment layer
         ↓
 Explainable qualification + score
         ↓
@@ -88,7 +102,7 @@ HUBSPOT_ACCESS_TOKEN=...
 HUBSPOT_CLIENT_SECRET=...
 ```
 
-The production-oriented API can accept a HubSpot CRM webhook, retrieve contact properties from the webhook `objectId`, and update the approved contact lifecycle stage.
+When HubSpot credentials are supplied, the optional API adapter can accept a HubSpot CRM webhook, retrieve contact properties from the webhook `objectId`, and update the approved contact lifecycle stage.
 
 ### OpenAI
 
@@ -118,13 +132,13 @@ The OpenAI provider uses explicit function tools for company context, buying sig
 
 ## Architecture
 
-The business workflow is separated from providers:
+The business workflow keeps external integration boundaries isolated:
 
 ```text
-EnrichmentProvider  → local demo / Clay or Apollo later
-AiProvider          → deterministic / OpenAI
-CRM adapter         → mock / HubSpot
-Persistence         → SQLite
+Enrichment layer  → deterministic demo enrichment / Clay or Apollo adapter later
+AiProvider        → deterministic / OpenAI
+CRM adapter       → mock / HubSpot
+Persistence       → SQLite
 ```
 
 That separation is the point of the project: external GTM vendors can change without rewriting qualification and routing behavior.
