@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="SignalRoute - AI-assisted GTM workflow automation portfolio demo">
+  <title>SignalRoute v2</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <div class="eyebrow">AI-ASSISTED GTM OPERATIONS</div>
+      <h1>SignalRoute <span>v2</span></h1>
+      <p>Turn inbound CRM events into researched, qualified, human-approved revenue actions.</p>
+    </div>
+    <div id="mode" class="mode">connecting…</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="queue">Revenue Queue</button>
+    <button class="tab" data-view="evals">Evaluations</button>
+    <button class="tab" data-view="architecture">Architecture</button>
+  </nav>
+
+  <section id="queueView">
+    <section class="stats">
+      <div><span>Leads</span><strong id="leadCount">0</strong></div>
+      <div><span>Qualified</span><strong id="qualificationRate">0%</strong></div>
+      <div><span>Awaiting approval</span><strong id="awaitingCount">0</strong></div>
+      <div><span>Demo pipeline</span><strong id="pipelineValue">$0</strong></div>
+    </section>
+
+    <div class="toolbar">
+      <button id="webhook" class="primary">Simulate HubSpot webhook</button>
+      <button id="reset">Reset demo</button>
+      <span>SQLite · human-in-the-loop · auditable</span>
+    </div>
+
+    <main>
+      <section class="panel list">
+        <div class="panelTitle"><h2>Revenue queue</h2></div>
+        <div id="leads"></div>
+      </section>
+      <section class="panel detail" id="detail"></section>
+    </main>
+  </section>
+
+  <section id="evalsView" class="view hidden">
+    <div class="heroPanel">
+      <div>
+        <div class="eyebrow">QUALIFICATION EVALS</div>
+        <h2>Does the routing logic behave as expected?</h2>
+        <p>Representative lead personas are processed through the same scoring pipeline used by the demo.</p>
+      </div>
+      <div class="accuracy"><span>Accuracy</span><strong id="evalAccuracy">—</strong></div>
+    </div>
+    <div id="evalTable" class="evalTable"></div>
+  </section>
+
+  <section id="architectureView" class="view hidden">
+    <div class="heroPanel architecture">
+      <div>
+        <div class="eyebrow">SYSTEM DESIGN</div>
+        <h2>Provider boundaries keep the workflow swappable.</h2>
+        <p>The demo uses local providers. Production adapters can replace enrichment, model, and CRM providers without changing qualification rules.</p>
+      </div>
+    </div>
+    <div class="flow">
+      <div>CRM event<small>HubSpot webhook</small></div><b>→</b>
+      <div>Enrich<small>Clay/Apollo-ready</small></div><b>→</b>
+      <div>Score<small>Deterministic</small></div><b>→</b>
+      <div>Research<small>AI tools</small></div><b>→</b>
+      <div>Approve<small>Human gate</small></div><b>→</b>
+      <div>Sync<small>HubSpot adapter</small></div>
+    </div>
+    <div class="archGrid">
+      <article><h3>Persistence</h3><p>SQLite stores lead state across restarts in the runnable demo.</p></article>
+      <article><h3>Agent tools</h3><p>Company snapshot, buying signals, and deterministic score are exposed as explicit research tools.</p></article>
+      <article><h3>Safety</h3><p>AI-generated outreach must be approved before CRM synchronization occurs.</p></article>
+      <article><h3>Measurement</h3><p>Qualification rate, approval state, estimated demo pipeline, and eval accuracy are observable.</p></article>
+    </div>
+  </section>
+
+  <footer>Portfolio prototype · CRM event → enrichment → scoring → tool-grounded research → human approval → CRM sync</footer>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

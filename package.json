@@ -1,0 +1,23 @@
+{
+  "name": "gtm-signal-router",
+  "private": true,
+  "version": "0.2.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "echo \"Run API and web workspaces in two terminals, or use npm run demo for the zero-dependency demo.\"",
+    "build": "npm run build -w @signalroute/core && npm run build -w @signalroute/api && npm run build -w @signalroute/web",
+    "test": "npm run test -w @signalroute/core",
+    "eval": "npm run eval -w @signalroute/core",
+    "demo": "node standalone/server.mjs",
+    "demo:test": "node standalone/test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
