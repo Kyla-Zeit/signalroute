@@ -102,11 +102,11 @@ export function scoreLead(lead: Lead): { score: number; priority: LeadPriority; 
     score += 20;
     reasons.push("Target SaaS industry");
   }
-  if (/vp|vice president|head|director|chief|founder|owner/i.test(lead.title)) {
+  if (/\b(vp|vice president|head|director|chief|founder|owner)\b/i.test(lead.title)) {
     score += 20;
     reasons.push("Senior decision-maker");
   }
-  if (/canada|united states|usa|us/i.test(lead.country)) {
+  if (["canada", "united states", "usa", "us", "u.s.", "u.s.a."].includes(lead.country.trim().toLowerCase())) {
     score += 10;
     reasons.push("Target geography");
   }
@@ -165,8 +165,8 @@ export class DeterministicAiProvider implements AiProvider {
     const signals = tools.getBuyingSignals();
     const score = tools.calculateLeadScore();
 
-    const summary = `${company.company} is a ${company.fundingStage ?? "growing"} ${company.industry ?? "company"} with approximately ${company.employeeCount ?? "unknown"} employees. ${signals[0] ?? "No major buying signal was detected."}`;
-    const outreach = `Hi ${lead.firstName}, I noticed ${lead.company} ${signals[0]?.toLowerCase() ?? "is growing"}. I work on systems that help revenue teams turn repeatable plays into automated workflows. Given your role as ${lead.title}, I thought the overlap might be relevant. Open to comparing notes?`;
+    const summary = `${company.company} is a ${company.fundingStage === "Bootstrapped" ? "bootstrapped" : company.fundingStage ?? "growing"} ${company.industry ?? "company"} company with approximately ${company.employeeCount ?? "unknown"} employees. ${signals[0] ?? "No major buying signal was detected."}`;
+    const outreach = `Hi ${lead.firstName}, I noticed a buying signal at ${lead.company}: ${signals[0]?.toLowerCase() ?? "the team is growing"}. I work on systems that help revenue teams turn repeatable plays into automated workflows. Given your role as ${lead.title}, I thought the overlap might be relevant. Open to comparing notes?`;
     return { summary, outreach, rationale: score.reasons };
   }
 }
@@ -180,14 +180,14 @@ export async function processLead(input: Lead, ai: AiProvider = new Deterministi
   try {
     const enriched = enrichLead(lead);
     Object.assign(lead, enriched, { status: "enriched" as const });
-    log("enrichment", `Added company profile and ${enriched.signals.length} buying signals.`);
+    log("enrichment", `Simulated enrichment added a company profile and ${enriched.signals.length} buying signals.`);
 
     const scored = scoreLead(lead);
     Object.assign(lead, scored, {
       status: "scored" as const,
       estimatedDealValue: estimateDealValue(scored.priority)
     });
-    log("scoring", `Lead scored ${scored.score}/100 (${scored.priority}); estimated demo value $${lead.estimatedDealValue?.toLocaleString()}.`);
+    log("scoring", `Lead scored ${scored.score}/100 (${scored.priority}); estimated demo value ${new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(lead.estimatedDealValue ?? 0)}.`);
 
     const trace: AgentToolCall[] = [];
     const research = await ai.research(lead, createToolbox(lead, trace));
@@ -198,12 +198,12 @@ export async function processLead(input: Lead, ai: AiProvider = new Deterministi
       agentTrace: trace,
       status: "researched" as const
     });
-    log("agent", `Generated account research and outreach after ${trace.length} grounded tool call(s).`);
+    log("research", `Generated account research and an outreach draft after ${trace.length} tool call(s). Nothing was sent.`);
 
     lead.route = routeLead(lead);
     lead.status = "awaiting_approval";
     lead.approvalStatus = "pending";
-    log("routing", `Recommended ${lead.route}. Human approval required before CRM sync.`);
+    log("routing", `Recommended ${lead.route}. Human approval is required before CRM sync.`);
     return lead;
   } catch (error) {
     lead.status = "failed";
@@ -212,13 +212,20 @@ export async function processLead(input: Lead, ai: AiProvider = new Deterministi
   }
 }
 
+function requirePending(lead: Lead, action: string): void {
+  if (lead.approvalStatus !== "pending") {
+    throw new Error(`Cannot ${action}: this lead is not awaiting review. Process it first, or reset the demo after a decision.`);
+  }
+}
+
 export function editOutreach(input: Lead, outreach: string): Lead {
   const lead = structuredClone(input);
+  requirePending(lead, "edit the outreach draft");
   lead.outreach = outreach.trim();
   lead.audit.push({
     at: new Date().toISOString(),
     step: "human-edit",
-    detail: "Outreach copy edited before approval.",
+    detail: "Outreach draft edited during human review. Nothing was sent.",
     ok: true
   });
   return lead;
@@ -226,6 +233,7 @@ export function editOutreach(input: Lead, outreach: string): Lead {
 
 export function approveLead(input: Lead): Lead {
   const lead = structuredClone(input);
+  requirePending(lead, "approve");
   if (!lead.outreach) throw new Error("Lead must be processed before approval.");
   lead.approvalStatus = "approved";
   lead.approvedAt = new Date().toISOString();
@@ -233,7 +241,7 @@ export function approveLead(input: Lead): Lead {
   lead.audit.push({
     at: lead.approvedAt,
     step: "human-approval",
-    detail: "Outreach and route approved for CRM synchronization.",
+    detail: "Outreach draft and route approved for CRM synchronization. Approval does not send a message.",
     ok: true
   });
   return lead;
@@ -241,13 +249,14 @@ export function approveLead(input: Lead): Lead {
 
 export function rejectLead(input: Lead): Lead {
   const lead = structuredClone(input);
+  requirePending(lead, "reject");
   lead.approvalStatus = "rejected";
   lead.rejectedAt = new Date().toISOString();
   lead.status = "rejected";
   lead.audit.push({
     at: lead.rejectedAt,
     step: "human-approval",
-    detail: "Suggested outreach rejected. CRM sync was not performed.",
+    detail: "Outreach draft rejected. CRM sync was not performed, and no message was sent.",
     ok: true
   });
   return lead;
@@ -263,7 +272,7 @@ export const demoLeads: Lead[] = [
     company: "Northstar Cloud",
     domain: "northstarcloud.ai",
     country: "Canada",
-    source: "HubSpot webhook",
+    source: "Simulated webhook",
     status: "new",
     approvalStatus: "not_required",
     audit: []
@@ -277,7 +286,7 @@ export const demoLeads: Lead[] = [
     company: "Lakeshore Legal",
     domain: "lakeshorelegal.ca",
     country: "Canada",
-    source: "Website",
+    source: "Demo seed",
     status: "new",
     approvalStatus: "not_required",
     audit: []
@@ -291,7 +300,7 @@ export const demoLeads: Lead[] = [
     company: "Vector Labs",
     domain: "vectorlabs.io",
     country: "United States",
-    source: "Apollo import",
+    source: "Demo seed",
     status: "new",
     approvalStatus: "not_required",
     audit: []

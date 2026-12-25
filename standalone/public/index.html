@@ -1,89 +1,102 @@
 <!doctype html>
-<html>
+<html lang="en-CA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="SignalRoute - AI-assisted GTM workflow automation portfolio demo">
-  <title>SignalRoute v2</title>
+  <meta name="description" content="SignalRoute demo — simulated enrichment, deterministic scoring, template outreach drafts, human review, and mock CRM sync. Nothing is sent.">
+  <meta name="theme-color" content="#080b14">
+  <title>SignalRoute v2 — GTM workflow demo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121a2e'/%3E%3Cpath d='M7 22 L14 10 L19 18 L25 8' fill='none' stroke='%237dd3fc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+<a class="skipLink" href="#main">Skip to main content</a>
 <div class="shell">
   <header>
     <div>
-      <div class="eyebrow">AI-ASSISTED GTM OPERATIONS</div>
+      <div class="eyebrow">GTM OPERATIONS PROTOTYPE</div>
       <h1>SignalRoute <span>v2</span></h1>
-      <p>Turn inbound CRM events into researched, qualified, human-approved revenue actions.</p>
+      <p>Turn inbound CRM events into researched, qualified, and human-reviewed revenue actions.</p>
     </div>
-    <div id="mode" class="mode">connecting…</div>
+    <div id="mode" class="mode" role="status">connecting…</div>
   </header>
 
-  <nav class="tabs">
-    <button class="tab active" data-view="queue">Revenue Queue</button>
-    <button class="tab" data-view="evals">Evaluations</button>
-    <button class="tab" data-view="architecture">Architecture</button>
+  <p class="demoBanner">
+    <strong>Demo mode.</strong> Enrichment is simulated, outreach is a template-generated draft, and CRM sync is mocked locally.
+    <strong>Nothing is emailed or sent anywhere</strong>, and approving a draft only records a mock lifecycle update.
+    Real outreach would require consent, sender identification, and an unsubscribe mechanism under CASL — none of that is implemented here.
+  </p>
+
+  <nav class="tabs" role="tablist" aria-label="SignalRoute views">
+    <button class="tab active" role="tab" id="tab-queue" aria-selected="true" aria-controls="queueView" data-view="queue">Revenue Queue</button>
+    <button class="tab" role="tab" id="tab-evals" aria-selected="false" aria-controls="evalsView" data-view="evals" tabindex="-1">Evaluations</button>
+    <button class="tab" role="tab" id="tab-architecture" aria-selected="false" aria-controls="architectureView" data-view="architecture" tabindex="-1">Architecture</button>
   </nav>
 
-  <section id="queueView">
-    <section class="stats">
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <main id="main">
+  <section id="queueView" role="tabpanel" aria-labelledby="tab-queue">
+    <section class="stats" aria-label="Demo metrics">
       <div><span>Leads</span><strong id="leadCount">0</strong></div>
       <div><span>Qualified</span><strong id="qualificationRate">0%</strong></div>
       <div><span>Awaiting approval</span><strong id="awaitingCount">0</strong></div>
-      <div><span>Demo pipeline</span><strong id="pipelineValue">$0</strong></div>
+      <div><span>Estimated demo pipeline</span><strong id="pipelineValue">$0</strong></div>
     </section>
 
     <div class="toolbar">
-      <button id="webhook" class="primary">Simulate HubSpot webhook</button>
+      <button id="webhook" class="primary">Simulate inbound webhook</button>
       <button id="reset">Reset demo</button>
-      <span>SQLite · human-in-the-loop · auditable</span>
+      <span>SQLite · human-in-the-loop · auditable · sending disabled</span>
     </div>
 
-    <main>
-      <section class="panel list">
-        <div class="panelTitle"><h2>Revenue queue</h2></div>
+    <div class="queueLayout">
+      <section class="panel list" aria-labelledby="queueHeading">
+        <div class="panelTitle"><h2 id="queueHeading">Revenue queue</h2></div>
         <div id="leads"></div>
       </section>
-      <section class="panel detail" id="detail"></section>
-    </main>
+      <section class="panel detail" id="detail" aria-label="Lead detail"></section>
+    </div>
   </section>
 
-  <section id="evalsView" class="view hidden">
+  <section id="evalsView" class="view hidden" role="tabpanel" aria-labelledby="tab-evals">
     <div class="heroPanel">
       <div>
         <div class="eyebrow">QUALIFICATION EVALS</div>
         <h2>Does the routing logic behave as expected?</h2>
-        <p>Representative lead personas are processed through the same scoring pipeline used by the demo.</p>
+        <p>Representative fictional lead personas are processed through the same deterministic scoring pipeline used by the demo.</p>
       </div>
       <div class="accuracy"><span>Accuracy</span><strong id="evalAccuracy">—</strong></div>
     </div>
-    <div id="evalTable" class="evalTable"></div>
+    <div id="evalTable" class="evalTable" role="table" aria-label="Qualification evaluation results"></div>
   </section>
 
-  <section id="architectureView" class="view hidden">
+  <section id="architectureView" class="view hidden" role="tabpanel" aria-labelledby="tab-architecture">
     <div class="heroPanel architecture">
       <div>
         <div class="eyebrow">SYSTEM DESIGN</div>
         <h2>Provider boundaries keep the workflow swappable.</h2>
-        <p>The demo uses local providers. Production adapters can replace enrichment, model, and CRM providers without changing qualification rules.</p>
+        <p>This demo uses local, simulated providers. The separate API build can swap in optional OpenAI research and a HubSpot adapter with your own credentials, without changing the qualification rules. Outreach remains a human-reviewed draft in every mode; SignalRoute does not send messages.</p>
       </div>
     </div>
-    <div class="flow">
-      <div>CRM event<small>HubSpot webhook</small></div><b>→</b>
-      <div>Enrich<small>Clay/Apollo-ready</small></div><b>→</b>
-      <div>Score<small>Deterministic</small></div><b>→</b>
-      <div>Research<small>AI tools</small></div><b>→</b>
-      <div>Approve<small>Human gate</small></div><b>→</b>
-      <div>Sync<small>HubSpot adapter</small></div>
+    <div class="flow" aria-label="Workflow: CRM event, enrich, score, research, approve, sync">
+      <div>CRM event<small>Simulated webhook in demo</small></div><b aria-hidden="true">→</b>
+      <div>Enrich<small>Simulated in demo</small></div><b aria-hidden="true">→</b>
+      <div>Score<small>Deterministic</small></div><b aria-hidden="true">→</b>
+      <div>Research<small>Template draft in demo; optional OpenAI in API build</small></div><b aria-hidden="true">→</b>
+      <div>Approve<small>Human gate; nothing is sent</small></div><b aria-hidden="true">→</b>
+      <div>Sync<small>Mock in demo; optional HubSpot adapter</small></div>
     </div>
     <div class="archGrid">
-      <article><h3>Persistence</h3><p>SQLite stores lead state across restarts in the runnable demo.</p></article>
-      <article><h3>Agent tools</h3><p>Company snapshot, buying signals, and deterministic score are exposed as explicit research tools.</p></article>
-      <article><h3>Safety</h3><p>AI-generated outreach must be approved before CRM synchronization occurs.</p></article>
-      <article><h3>Measurement</h3><p>Qualification rate, approval state, estimated demo pipeline, and eval accuracy are observable.</p></article>
+      <article><h3>Persistence</h3><p>SQLite stores demo lead state across restarts on this machine.</p></article>
+      <article><h3>Research tools</h3><p>Company snapshot, buying signals, and deterministic score are explicit, inspectable tool results.</p></article>
+      <article><h3>Safety</h3><p>Outreach is draft-only, human review is required before any CRM write-back, and no sending integration exists.</p></article>
+      <article><h3>Measurement</h3><p>Qualification rate, approval state, estimated demo pipeline, and eval accuracy are observable, and clearly labelled as demo figures.</p></article>
     </div>
   </section>
+  </main>
 
-  <footer>Portfolio prototype · CRM event → enrichment → scoring → tool-grounded research → human approval → CRM sync</footer>
+  <footer>Portfolio prototype · simulated CRM event → simulated enrichment → deterministic scoring → template draft → human approval → mock CRM sync · no message is ever sent</footer>
 </div>
 <script type="module" src="/app.js"></script>
 </body>

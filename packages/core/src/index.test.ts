@@ -5,7 +5,8 @@ import {
   editOutreach,
   processLead,
   qualificationEvalCases,
-  rejectLead
+  rejectLead,
+  scoreLead
 } from "./index.js";
 
 describe("SignalRoute GTM workflow", () => {
@@ -29,18 +30,37 @@ describe("SignalRoute GTM workflow", () => {
     expect(approved.status).toBe("approved");
   });
 
-  it("supports editing AI outreach before approval", async () => {
+  it("supports editing the outreach draft before approval", async () => {
     const processed = await processLead(demoLeads[0]);
     const edited = editOutreach(processed, "Human-edited outreach");
     expect(edited.outreach).toBe("Human-edited outreach");
     expect(edited.audit.at(-1)?.step).toBe("human-edit");
   });
 
-  it("supports rejecting AI outreach without CRM sync", async () => {
+  it("supports rejecting the outreach draft without CRM sync", async () => {
     const processed = await processLead(demoLeads[0]);
     const rejected = rejectLead(processed);
     expect(rejected.approvalStatus).toBe("rejected");
     expect(rejected.status).toBe("rejected");
+  });
+
+
+  it("does not treat Australia as a target geography", () => {
+    const scored = scoreLead({ ...demoLeads[0], country: "Australia", employeeCount: 420, industry: "B2B SaaS", signals: ["a", "b"] });
+    expect(scored.reasons).not.toContain("Target geography");
+    const canadian = scoreLead({ ...demoLeads[0], country: "Canada", employeeCount: 420, industry: "B2B SaaS", signals: ["a", "b"] });
+    expect(canadian.reasons).toContain("Target geography");
+  });
+
+  it("refuses decisions and edits outside human review", async () => {
+    expect(() => approveLead(demoLeads[0])).toThrow(/not awaiting review/);
+    expect(() => rejectLead(demoLeads[0])).toThrow(/not awaiting review/);
+    const processed = await processLead(demoLeads[0]);
+    const approved = approveLead(processed);
+    expect(() => approveLead(approved)).toThrow(/not awaiting review/);
+    expect(() => editOutreach(approved, "too late")).toThrow(/not awaiting review/);
+    const rejected = rejectLead(processed);
+    expect(() => rejectLead(rejected)).toThrow(/not awaiting review/);
   });
 
   it("passes the qualification eval set", async () => {
