@@ -25,7 +25,7 @@ export async function fetchHubSpotContact(objectId: string): Promise<HubSpotCont
 
 export async function syncLeadToHubSpot(lead: Lead): Promise<{ mode: "mock" | "live"; ok: boolean; detail: string }> {
   const token = process.env.HUBSPOT_ACCESS_TOKEN;
-  if (!token) return { mode: "mock", ok: true, detail: "Mock CRM write-back completed." };
+  if (!token) return { mode: "mock", ok: true, detail: "Mock CRM write-back recorded locally. No external system was contacted, and no message was sent." };
 
   const search = await fetch("https://api.hubapi.com/crm/v3/objects/contacts/search", {
     method: "POST",

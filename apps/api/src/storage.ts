@@ -21,7 +21,7 @@ const upsert = db.prepare(`
   VALUES (?, ?, ?)
   ON CONFLICT(id) DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at
 `);
-const selectAll = db.prepare("SELECT payload FROM leads ORDER BY updated_at DESC");
+const selectAll = db.prepare("SELECT payload FROM leads ORDER BY rowid ASC");
 const selectOne = db.prepare("SELECT payload FROM leads WHERE id = ?");
 const clear = db.prepare("DELETE FROM leads");
 

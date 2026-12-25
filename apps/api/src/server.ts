@@ -19,11 +19,21 @@ interface RawRequest extends Request { rawBody?: string }
 
 const app = express();
 const port = Number(process.env.PORT || 8787);
-app.use(cors());
+const host = process.env.HOST || "127.0.0.1";
+// The API has no authentication, so it binds to loopback by default and only
+// accepts browser calls from local origins unless CORS_ORIGIN is set.
+const corsOrigin = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(",").map(origin => origin.trim())
+  : [/^http:\/\/localhost:\d+$/, /^http:\/\/127\.0\.0\.1:\d+$/];
+app.use(cors({ origin: corsOrigin }));
 app.use(express.json({
-  limit: "1mb",
+  limit: "256kb",
   verify: (req, _res, buffer) => { (req as RawRequest).rawBody = buffer.toString("utf8"); }
 }));
+app.use((error: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (error instanceof SyntaxError) return res.status(400).json({ error: "Request body must be valid JSON." });
+  return next(error);
+});
 
 const provider = () => process.env.OPENAI_API_KEY ? new OpenAiProvider() : new DeterministicAiProvider();
 
@@ -48,8 +58,13 @@ function metrics(leads: Lead[]) {
 
 app.get("/api/health", (_req, res) => res.json({
   ok: true,
-  aiMode: process.env.OPENAI_API_KEY ? "openai-tools" : "deterministic-tools",
+  aiMode: process.env.OPENAI_API_KEY ? "openai-tools" : "deterministic-template",
   hubspotMode: process.env.HUBSPOT_ACCESS_TOKEN ? "live" : "mock",
+  crmMode: process.env.HUBSPOT_ACCESS_TOKEN ? "live" : "mock",
+  // SignalRoute drafts outreach for human review; it never sends messages.
+  sending: "disabled",
+  outreach: "draft-only",
+  webhookVerification: process.env.HUBSPOT_CLIENT_SECRET ? "configured" : "not-configured",
   persistence: storageInfo.engine
 }));
 
@@ -59,6 +74,9 @@ app.get("/api/metrics", (_req, res) => res.json(metrics(listLeads())));
 app.post("/api/leads/:id/process", async (req, res) => {
   const lead = getLead(req.params.id);
   if (!lead) return res.status(404).json({ error: "Lead not found" });
+  if (lead.approvalStatus === "approved" || lead.approvalStatus === "rejected") {
+    return res.status(409).json({ error: "A decision has already been recorded for this lead. Reset the demo to run it again." });
+  }
   const processed = await processLead(lead, provider());
   saveLead(processed);
   res.json(processed);
@@ -70,9 +88,16 @@ app.patch("/api/leads/:id/outreach", (req, res) => {
   if (typeof req.body?.outreach !== "string" || !req.body.outreach.trim()) {
     return res.status(400).json({ error: "outreach is required" });
   }
-  const edited = editOutreach(lead, req.body.outreach);
-  saveLead(edited);
-  res.json(edited);
+  if (req.body.outreach.length > 4000) {
+    return res.status(400).json({ error: "outreach must be 4,000 characters or fewer" });
+  }
+  try {
+    const edited = editOutreach(lead, req.body.outreach);
+    saveLead(edited);
+    res.json(edited);
+  } catch (error) {
+    res.status(409).json({ error: error instanceof Error ? error.message : "Edit failed" });
+  }
 });
 
 app.post("/api/leads/:id/approve", async (req, res) => {
@@ -93,16 +118,21 @@ app.post("/api/leads/:id/approve", async (req, res) => {
     saveLead(approved);
     res.json(approved);
   } catch (error) {
-    res.status(400).json({ error: error instanceof Error ? error.message : "Approval failed" });
+    const message = error instanceof Error ? error.message : "Approval failed";
+    res.status(message.includes("not awaiting review") ? 409 : 400).json({ error: message });
   }
 });
 
 app.post("/api/leads/:id/reject", (req, res) => {
   const lead = getLead(req.params.id);
   if (!lead) return res.status(404).json({ error: "Lead not found" });
-  const rejected = rejectLead(lead);
-  saveLead(rejected);
-  res.json(rejected);
+  try {
+    const rejected = rejectLead(lead);
+    saveLead(rejected);
+    res.json(rejected);
+  } catch (error) {
+    res.status(409).json({ error: error instanceof Error ? error.message : "Rejection failed" });
+  }
 });
 
 app.post("/api/webhooks/hubspot", async (req: RawRequest, res) => {
@@ -134,10 +164,10 @@ app.post("/api/webhooks/hubspot", async (req: RawRequest, res) => {
     company: properties.company || event?.company || "Inbound Account",
     domain,
     country: properties.country || event?.country || "Canada",
-    source: "HubSpot webhook",
+    source: process.env.HUBSPOT_ACCESS_TOKEN ? "HubSpot webhook" : "Simulated webhook",
     status: "new",
     approvalStatus: "not_required",
-    audit: [{ at: new Date().toISOString(), step: "webhook", detail: "Inbound CRM event accepted.", ok: true }]
+    audit: [{ at: new Date().toISOString(), step: "webhook", detail: process.env.HUBSPOT_ACCESS_TOKEN ? "Inbound CRM event accepted." : "Simulated inbound CRM event accepted locally. HubSpot was not contacted.", ok: true }]
   };
   saveLead(lead);
   res.status(202).json({ accepted: true, leadId: id });
@@ -166,4 +196,4 @@ app.get("/api/evals", async (_req, res) => {
   });
 });
 
-app.listen(port, () => console.log(`SignalRoute API listening on http://localhost:${port}`));
+app.listen(port, host, () => console.log(`SignalRoute API listening on http://${host}:${port} (sending disabled, outreach is draft-only)`));
