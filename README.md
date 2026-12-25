@@ -6,6 +6,16 @@ SignalRoute is a portfolio prototype built to explore the engineering patterns b
 
 It is deliberately honest about scope. The default demo is fully runnable without paid vendor accounts: enrichment is simulated, outreach is a template-generated draft, CRM synchronization is mocked, and demo pipeline values are estimates rather than actual generated revenue. **SignalRoute never sends email or messages in any mode.** HubSpot and OpenAI adapters exist only in the separate API build, are optional, and require your own credentials.
 
+## Download for Windows
+
+**[Download SignalRoute for Windows (latest release)](https://github.com/Kyla-Zeit/signalroute/releases/latest)**
+
+1. Download `SignalRoute-Windows.zip` from the latest release.
+2. Unzip it anywhere, keeping all of the files together in one folder.
+3. Double-click `START-SignalRoute.bat` — your browser opens `http://127.0.0.1:8787`.
+
+No account, API key, internet connection, or install is needed: the Node runtime is bundled, and SignalRoute runs locally only (`127.0.0.1`). This is a demo build — enrichment is simulated, outreach is a template-generated draft, CRM synchronization is mocked locally, and nothing is emailed or sent anywhere. Real outreach would require CASL consent, sender identification, and unsubscribe handling, none of which is implemented.
+
 ## Demo
 
 ![Revenue queue after lead processing](docs/assets/revenue-queue.png)
