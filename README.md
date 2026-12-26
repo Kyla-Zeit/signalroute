@@ -18,8 +18,6 @@ No account, API key, internet connection, or install is needed: the Node runtime
 
 ## Demo
 
-Screenshots predate the current demo banner and honest labels: the current build says simulated enrichment, template-generated draft, and mock CRM sync where these images show older AI wording.
-
 ![Revenue queue after lead processing](docs/assets/revenue-queue.png)
 
 Revenue queue after a fictional lead has been through simulated enrichment, scoring, and routing into human review.
