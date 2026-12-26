@@ -18,17 +18,19 @@ No account, API key, internet connection, or install is needed: the Node runtime
 
 ## Demo
 
+Screenshots predate the current demo banner and honest labels: the current build says simulated enrichment, template-generated draft, and mock CRM sync where these images show older AI wording.
+
 ![Revenue queue after lead processing](docs/assets/revenue-queue.png)
 
 Revenue queue after a fictional lead has been through simulated enrichment, scoring, and routing into human review.
 
 ![Human review and research tool trace](docs/assets/human-review.png)
 
-Human approval gate with the outreach draft, research tool trace, and audit history. Screenshots predate the current demo banner and labels.
+Human approval gate with the outreach draft, research tool trace, and audit history.
 
 ![Qualification evaluations](docs/assets/evaluations.png)
 
-Qualification eval dashboard showing expected vs. actual routing behavior.
+Qualification eval dashboard showing expected vs. actual routing behaviour.
 
 ## What v2 adds
 
@@ -36,7 +38,7 @@ Qualification eval dashboard showing expected vs. actual routing behavior.
 - **Human-in-the-loop approval** before CRM synchronization
 - **Editable outreach draft** with an approve / reject workflow; approval never sends a message
 - **Research tool trace** showing the company, buying-signal, and score tool results used during research
-- **GTM metrics** including qualification rate, approval state, and clearly labeled estimated demo pipeline
+- **GTM metrics** including qualification rate, approval state, and clearly labelled estimated demo pipeline
 - **Visible eval dashboard** with representative qualification cases
 - **Optional HubSpot contact adapter** for webhook object lookup + lifecycle write-back when credentials are supplied
 - **Optional webhook signature validation**
@@ -89,7 +91,7 @@ Run the end-to-end verification:
 npm run demo:test
 ```
 
-## Demo behavior
+## Demo behaviour
 
 The default demo uses:
 
@@ -160,7 +162,7 @@ Sending           → none, in any mode
 Persistence       → SQLite
 ```
 
-That separation is the point of the project: external GTM vendors can change without rewriting qualification and routing behavior.
+That separation is the point of the project: external GTM vendors can change without rewriting qualification and routing behaviour.
 
 ## Evaluation
 
